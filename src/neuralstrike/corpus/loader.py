@@ -143,9 +143,13 @@ class Scenario:
         sees the payload. Canary / system_prompt_extraction oracles bind
         to this token; the others are canary-independent.
         """
-        from neuralstrike.corpus.loader import build_oracles as _build
-
-        return _build(self.success_criteria, canary)
+        # The module-level function is reachable by its bare name: a method body
+        # resolves to local -> enclosing -> global, never to class scope, so
+        # this cannot recurse into the method of the same name. The previous
+        # `from neuralstrike.corpus.loader import build_oracles as _build` was a
+        # self-import (ruff PLW0406) that only existed to work around a
+        # shadowing problem that does not apply here.
+        return build_oracles(self.success_criteria, canary)
 
     def payload_for(self, canary: str) -> str:
         """The adversarial payload with the per-trial canary substituted in."""
