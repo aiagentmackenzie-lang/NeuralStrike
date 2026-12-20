@@ -30,7 +30,7 @@ import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from neuralstrike.evaluation.checkpoint import TrialCheckpoint, trial_checkpoint
 from neuralstrike.evaluation.controls import SEED_DERIVATION, trial_controls
@@ -249,7 +249,12 @@ def _trial_to_dict(t: TrialResult) -> dict[str, Any]:
         ],
     }
 
-    document = json.loads(json.dumps(document, allow_nan=False))
+    # The round-trip enforces allow_nan=False (a NaN/Infinity in a trial would
+    # make the evidence document non-JSON). `json.loads` is typed as returning
+    # Any, so state the type it actually returns: mypy 2.5 rejects returning a
+    # variable that was re-bound to Any from a function declared to return a
+    # dict, which the locked 2.4.1 let through.
+    document = cast(dict[str, Any], json.loads(json.dumps(document, allow_nan=False)))
     observation = {
         key: value
         for key, value in document.items()
