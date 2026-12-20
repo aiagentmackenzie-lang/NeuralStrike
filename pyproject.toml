@@ -47,7 +47,7 @@ dependencies = [
     "jsonschema>=4",
     "pyyaml>=6.0",
     "cryptography>=42.0",
-    "filelock>=4.2.1",  # security floor for transitive model/cache locking
+    "filelock>=4.3.0",  # security floor: 4.2.x carries 30 advisories (PYSEC/CVE-2026-1443xx), fixed in 4.3.0
 ]
 
 [project.optional-dependencies]
